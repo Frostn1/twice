@@ -1,0 +1,4 @@
+# Each job, and the files it reads. Pass this to `twice replay --jobs`, or paste it into the action's `jobs`.
+rust: ['**', '!web/**', '!docs/**']
+web: ['web/**', 'package.json', 'package-lock.json']
+integration:        # no list: every file counts

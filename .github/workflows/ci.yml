@@ -1,0 +1,48 @@
+name: CI
+# Uses the action on its own repository.
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  twice:
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    outputs:
+      test: ${{ steps.t.outputs.test }}
+      bundle: ${{ steps.t.outputs.bundle }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: t
+        uses: ./
+        with:
+          jobs: |
+            test: ['src/**', 'test/**', 'dist/**', 'action.yml', 'package.json', 'package-lock.json']
+            bundle: ['src/**', 'dist/**', 'package.json', 'package-lock.json']
+  test:
+    needs: twice
+    if: ${{ !cancelled() && needs.twice.outputs.test != 'skip' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: node --test test/*.test.mjs
+  bundle:
+    name: dist matches src
+    needs: twice
+    if: ${{ !cancelled() && needs.twice.outputs.bundle != 'skip' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: git diff --exit-code dist

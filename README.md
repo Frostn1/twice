@@ -1,0 +1,76 @@
+# twice
+
+Skips a CI job only when GitHub's own record shows that job already passed on the same files. First it replays your past CI runs, so you see what it would have saved and where it would have been wrong before you turn it on.
+
+*Early version. The replay has run on real CI history. The action has only run in its own tests so far.*
+
+## Replay your own history first
+
+```
+twice replay owner/repo --dir ./clone --days 90 --jobs jobs.yml
+```
+
+It reads past runs with `gh` and files from a local clone, works out which files each run really tested, and applies the skip rule in order. It changes nothing on GitHub (it adds `refs/twice/*` to your local clone). You get:
+
+- the minutes it would have saved, on pull requests and after the merge
+- every skip that disagreed with what really happened, sorted into "same code, so the test is flaky" and "your file list has a hole"
+
+## Then turn it on
+
+```yaml
+jobs:
+  twice:
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    outputs:
+      rust: ${{ steps.t.outputs.rust }}
+      web: ${{ steps.t.outputs.web }}
+    steps:
+      - id: t
+        uses: Frostn1/twice@main
+        with:
+          dry-run: true        # reports only. Remove it when you trust it
+          jobs: |
+            rust: ['**', '!web/**', '!docs/**']
+            web:                # no list: every file counts
+
+  rust:
+    needs: twice
+    if: ${{ !cancelled() && needs.twice.outputs.rust != 'skip' }}
+    # ...
+```
+
+Keep `!cancelled()` in the `if`. Without it GitHub skips the job when `twice` itself breaks, and a skipped job counts as passed.
+
+## The rule
+
+A job is skipped when an earlier run of the same workflow, in this repository, had
+
+1. every file in the job's list identical, plus everything in `.github/`, compared by content, with none added or removed
+2. that job finished green, all its matrix legs, less than 7 days ago
+3. no run where the same job failed on those same files
+
+On a pull request it compares what GitHub really tests, which is your branch merged into the base branch. That is why it can reuse the pull request's result on main after the merge, and why it doesn't when main moved in between. A job that passed can be reused even if another job in the same run failed.
+
+It runs the job whenever it can't tell: GitHub doesn't answer, the repository is too big to list, the job's name can't be matched, or the list matches no files. It also always runs
+
+- re-runs, scheduled runs and runs started by hand
+- deploy, publish and release jobs, and anything with an `environment`
+- a job that another job waits for, because GitHub would skip that one too
+- a job with `continue-on-error`
+- a job whose steps look at the event or branch, unless the earlier pass was the same kind of event
+- anything vouched for by a fork, or by a branch that changed the workflow file
+
+## What it can't see
+
+- **Things outside the repository:** a package registry, the clock, the runner image, secrets. That is why a pass expires after 7 days. Keep a nightly run too, since scheduled runs always do everything.
+- **A wrong file list:** if a job reads a file that isn't in its list, it can be skipped when it shouldn't. No list is the safe choice. The replay finds holes that already bit you, not ones that haven't yet.
+- **Merge conflicts and lost commits:** the replay can't rebuild those runs and counts them as no saving.
+
+## Not tested yet
+
+The action has run only against a stand-in for GitHub (`test/action.test.mjs`), never on GitHub itself. The replay has run on real history.
+
+## Develop
+
+`npm install`, `npm test`, `npm run build`. `src/core.mjs` holds the whole decision, and both the action and the replay use it.

@@ -1,0 +1,21 @@
+name: twice
+description: Skips a CI job only when GitHub's own record shows it already passed on the same files.
+inputs:
+  jobs:
+    description: "Job ids, each with the files it reads. A job with no list counts every file in the repository."
+    required: true
+  max-age-days:
+    description: A pass older than this no longer counts.
+    default: '7'
+  dry-run:
+    description: "'true' only reports what it would skip."
+    default: 'false'
+  extra:
+    description: Anything else the result depends on, such as a repository variable. Changing it makes everything run.
+    default: ''
+  token:
+    description: Reads runs and files. Needs only `actions: read` and `contents: read`.
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: dist/gate.cjs

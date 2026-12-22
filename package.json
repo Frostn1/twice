@@ -1,0 +1,15 @@
+{
+  "name": "twice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skips a CI job only when GitHub's own record shows it already passed on the same files.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "twice": "bin/twice.mjs" },
+  "scripts": {
+    "test": "npm run build && node --test test/*.test.mjs",
+    "build": "esbuild src/gate.mjs --bundle --platform=node --target=node20 --format=cjs --outfile=dist/gate.cjs --log-level=warning"
+  },
+  "dependencies": { "@actions/artifact": "^2.3.2", "picomatch": "^4.0.2", "yaml": "^2.6.0" },
+  "devDependencies": { "esbuild": "^0.24.0" }
+}

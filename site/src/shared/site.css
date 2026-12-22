@@ -1,0 +1,109 @@
+/* Fonts, colours and layout come from the Chute page (chute.css). Tailwind is only here for the 21st.dev components. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
+@import "./chute.css";
+@theme inline{
+  --color-background:var(--white);--color-foreground:var(--ink);--color-muted:#ecece6;--color-muted-foreground:var(--t3);
+  --color-border:var(--line);--color-input:var(--line);--color-ring:var(--ink);
+}
+a.brand svg{width:22px;height:22px}
+.win{height:auto;min-height:500px}
+.pane.solo{height:auto;min-height:500px}
+.stage [data-slot=tabs]{display:block}
+.stage .seg{display:flex}
+.stage .segb{position:relative;z-index:1;font-size:13.5px;font-weight:400;padding:7px 13px;border:0;border-radius:9px;color:var(--t3);line-height:1.55}
+.stage .segb:hover,.stage .segb[data-state=active]{color:var(--ink)}
+.seg[data-mouse] .segb{outline:0;box-shadow:none}
+.panel[data-state=active]{animation:arrive .3s ease-out both}
+.win .ph .role{color:var(--tdim)}
+
+/* terminal */
+.tl.term{overflow:visible;padding:22px 24px 30px}
+.tl.term pre{font:500 13.5px/1.75 var(--mono);font-variant-ligatures:none;margin:0;white-space:normal}
+.tl.term code{font-weight:500}
+.tline{display:block;min-height:1.75em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tfg)}
+.tline.cmdl{color:var(--tbright)}
+.ps{color:var(--acc)}
+.d{color:var(--tdim)}.b{color:var(--tbright)}
+.p{color:var(--pass)}.f{color:var(--fail)}.w{color:#e9c46a}
+.v{font-weight:500}
+.sr-src{display:none}
+
+/* results */
+.runs.many{display:grid;grid-template-columns:repeat(17,1fr);gap:9px;max-width:520px}
+.runs.many .run{width:100%;height:auto;aspect-ratio:1}
+.ev.first{padding-top:150px}
+
+/* table */
+.cases{max-width:1200px;margin:0 auto;padding:120px 24px 20px}
+.cases h2,.rule h2{font:600 clamp(30px,3vw,40px)/1.12 var(--display);letter-spacing:-.012em;text-wrap:balance;max-width:22ch}
+.cases .lead,.rule .lead{color:var(--t2);font-size:16.5px;margin-top:18px;max-width:56ch}
+.cases table{margin-top:40px;border-collapse:collapse}
+.cases th{font-size:13.5px;font-weight:500;color:var(--t3);padding:0 20px 12px 0;height:auto;border-bottom:1px solid var(--line)}
+.cases td{font-size:16px;padding:17px 20px 17px 0;white-space:normal;border-bottom:1px solid var(--line);color:var(--t2);vertical-align:baseline}
+.cases tr:hover{background:transparent}
+.cases td:first-child{color:var(--ink);font-weight:500}
+.cases tbody tr:last-child td{border-bottom:0}
+.no,.yes{display:inline-flex;align-items:baseline;gap:9px;white-space:nowrap}
+.no::before,.yes::before{content:"";width:9px;height:9px;border-radius:50%;flex:none}
+.yes::before{background:var(--ink)}
+.no::before{box-shadow:inset 0 0 0 1.5px var(--t4)}
+.yes{color:var(--ink)}
+
+/* twice */
+.slim{display:none}
+.merge{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,14vw,190px);padding:30px 40px 40px;align-items:start}
+.col h3{font:500 13px/1.4 var(--mono);color:var(--tbright)}
+.col .when{font:400 12px/1.4 var(--mono);color:var(--tdim);margin:4px 0 18px}
+.job{position:relative;z-index:1;display:flex;align-items:center;gap:12px;background:#17171a;border:1px solid #29292c;border-radius:10px;padding:0 16px;height:58px;font:500 13px/1.3 var(--mono);color:var(--tfg)}
+.job + .job{margin-top:12px}
+.job i{width:9px;height:9px;border-radius:50%;background:var(--pass);flex:none}
+.job time{margin-left:auto;color:var(--tdim);font-weight:400;white-space:nowrap}
+.job.again{border-style:dashed;background:#121214;color:var(--tmid)}
+.job.again i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.job.again time{color:var(--acc)}
+.bars{display:grid;gap:34px}
+.bar .th span b{color:var(--ink);font-weight:600}
+.track{height:26px;margin-top:14px;border-radius:7px;background:#dcdcd5;overflow:hidden}
+.fill{height:100%;background:var(--ink);border-radius:7px 0 0 7px;transform-origin:left}
+.anim .track .fill{transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.anim .track.in .fill{transform:none}
+.ev .check{color:var(--t2);font-size:15px;margin-top:30px;padding-top:28px;border-top:1px solid var(--line);max-width:60ch}
+.rule{max-width:1200px;margin:0 auto;padding:120px 24px 20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:44px}
+.two h3{font-size:17px;font-weight:600;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.two ul{list-style:none}
+.two li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--t2);font-size:16px}
+.two li:last-child{border-bottom:0}
+.code{font:400 13.5px/1.75 var(--mono);font-variant-ligatures:none;color:var(--tfg);white-space:pre;overflow-x:auto;padding:24px 24px 30px}
+.code .k{color:var(--acc)}.code .c1{color:var(--tdim)}
+.inst .limits{font-size:14.5px;color:var(--t3);margin:16px auto 0;max-width:56ch}
+.inst a.in{color:var(--ink);border-bottom:1px solid var(--t4)}
+
+@media (max-width:900px){
+  .tl.term{padding:16px 16px 24px}
+  .tl.term pre{font-size:12px}
+  .win,.pane.solo{min-height:0;height:auto}
+  .cases,.rule{padding:90px 20px 0}
+  .two{grid-template-columns:1fr;gap:44px}
+  .wide{display:none}.slim{display:inline}.col{min-width:0}
+  .merge{gap:34px;padding:22px 14px 24px}
+  .job{display:grid;grid-template-columns:9px 1fr;align-content:center;column-gap:9px;row-gap:3px;padding:0 11px;height:62px;font-size:12px;white-space:nowrap}
+  .job time{margin:0;grid-column:2;font-size:11px}
+  .col h3{white-space:nowrap}
+  .code{font-size:11.5px;padding:18px 16px 24px}
+}
+@media (max-width:620px){
+  .cases thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cases table,.cases tbody,.cases tr,.cases td{display:block;width:100%}
+  .cases tr{padding:16px 0;border-bottom:1px solid var(--line)}
+  .cases td{border:0;padding:0}
+  .cases td + td{display:flex;justify-content:space-between;font-size:15px;margin-top:8px}
+  .cases td + td::before{content:attr(data-h);color:var(--t3)}
+  .runs.many{gap:6px;max-width:none}
+}
+@media (max-width:480px){
+  .runs.many{justify-content:initial}
+  .c code,.dl .cmdtext{font-size:13px}
+}

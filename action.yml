@@ -14,7 +14,7 @@ inputs:
     description: Anything else the result depends on, such as a repository variable. Changing it makes everything run.
     default: ''
   token:
-    description: Reads runs and files. Needs only `actions: read` and `contents: read`.
+    description: "Reads runs and files. Needs only `actions: read` and `contents: read`."
     default: ${{ github.token }}
 runs:
   using: node24

@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { parse } from 'yaml';
 
 const sha = (s) => createHash('sha1').update(s).digest('hex');
 const WF = `jobs:
@@ -117,3 +118,10 @@ run('dry run says it would skip, and runs', async (g, push) => {
   assert.equal(r.rust, 'run'); assert.match(r.summary, /would skip/);
 });
 run('a broken jobs list never skips', async (g, push) => { const r = await push(g.commit(files()), { input: { INPUT_JOBS: '- nope' } }); assert.equal(r.code, 0); assert.notEqual(r.rust, 'skip'); });
+
+test('action.yml is valid YAML and lists every input the action reads', () => {
+  const a = parse(readFileSync('action.yml', 'utf8'));
+  assert.equal(a.runs.main, 'dist/gate.cjs');
+  assert.deepEqual(Object.keys(a.inputs).sort(), ['dry-run', 'extra', 'jobs', 'max-age-days', 'token']);
+  for (const i of Object.values(a.inputs)) assert.equal(typeof i.description, 'string');
+});

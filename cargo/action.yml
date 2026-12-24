@@ -1,0 +1,18 @@
+name: twice, for cargo test
+description: "Inside a cargo test job: skips running the tests of crates that already passed on the same files. Everything is still built."
+inputs:
+  max-age-days:
+    description: A pass older than this no longer counts.
+    default: '7'
+  dry-run:
+    description: "'true' only reports what it would skip."
+    default: 'false'
+  extra:
+    description: Anything else the result depends on, such as a repository variable. Changing it makes everything run.
+    default: ''
+  token:
+    description: "Reads runs and files. Needs only `actions: read` and `contents: read`."
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: ../dist/cargo.cjs

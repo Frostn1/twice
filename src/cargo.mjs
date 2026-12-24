@@ -111,6 +111,7 @@ export async function crateKeys({ entries, read, workflow, job, body = '', extra
     // its tests, benches and examples are built for itself only, not for the crates that use it
     const lib = own.filter((e) => !/^(tests|benches|examples)\//.test(e.path.slice(c.dir ? c.dir.length + 1 : 0)));
     c.self = { digest: sha(own.map(line).join('\n')), refs: [], lost: false }; c.lib = { digest: sha(lib.map(line).join('\n')), refs: [], lost: false };
+    if (own.some((e) => e.mode === '120000')) c.self.lost = c.lib.lost = true; // a link can lead anywhere
     const testFiles = new Set(), sources = own.filter((e) => e.type !== 'commit' && /(\.rs|\.toml|\.conf\.json)$/.test(e.path));
     for (const e of sources) if (e.path.endsWith('.rs')) for (const name of await once('mods', e, (t) => [...t.matchAll(/^#\[cfg\(test\)\]\s*\n(?:pub(?:\([^)]*\))? )?mod (\w+);/gm)].map((m) => m[1]))) {
       const d = posix.dirname(e.path), b = posix.basename(e.path, '.rs'), in_ = ['mod', 'lib', 'main'].includes(b) ? d : `${d}/${b}`;

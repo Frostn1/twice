@@ -16,8 +16,8 @@ const BASE = {
   'crates/skipme/Cargo.toml': crate('skipme'),
   'schema/a.json': '{}', 'docs/x.md': 'x', 'web/a.ts': '1', 'scripts/setup.sh': 'echo',
 };
-const keys = async (o = {}, body = '') => {
-  const files = { ...BASE, ...o }, entries = Object.entries(files).filter(([, b]) => b !== null).map(([path, b]) => ({ path, mode: '100644', type: 'blob', sha: sha(b) })).sort((a, b) => (a.path < b.path ? -1 : 1));
+const keys = async (o = {}, body = '', link) => {
+  const files = { ...BASE, ...o }, entries = Object.entries(files).filter(([, b]) => b !== null).map(([path, b]) => ({ path, mode: path === link ? '120000' : '100644', type: 'blob', sha: sha(b) })).sort((a, b) => (a.path < b.path ? -1 : 1));
   return crateKeys({ entries, read: async (e) => files[e.path], workflow: 'w', job: 'rust', body });
 };
 const base = (await keys()).keys;
@@ -64,6 +64,10 @@ test("a crate that looks around in a way that can't be followed counts every fil
 test('the same in its test module counts for itself only', async () => {
   const o = { 'crates/core/src/lib.rs': 'pub fn a() {}\n#[cfg(test)]\nmod tests {\n    fn r() { p.join("..") }\n}\n' }, a = (await keys(o)).keys, b = (await keys({ ...o, 'docs/x.md': 'y' })).keys;
   assert.deepEqual(Object.keys(a).filter((n) => a[n] !== b[n]), ['core']);
+});
+test('a symlink in a crate can lead anywhere, so every file counts', async () => {
+  const o = { 'crates/alone/data': '../../web' }, a = (await keys(o, '', 'crates/alone/data')).keys, b = (await keys({ ...o, 'web/a.ts': '2' }, '', 'crates/alone/data')).keys;
+  assert.deepEqual(Object.keys(a).filter((n) => a[n] !== b[n]), ['alone']);
 });
 test('a path in a comment is not a file it reads', () => assert.deepEqual(climbs('/// see [x](../../../docs/x.md)\nfn a() {}').paths, []));
 test('a file next to the manifest is not a climb', () => assert.equal(climbs('let f = Path::new(env!("CARGO_MANIFEST_DIR")).join("a/b"); f.parent()').lost, false));

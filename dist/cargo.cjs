@@ -37023,6 +37023,7 @@ async function crateKeys({ entries, read, workflow, job, body: body2 = "", extra
     const lib = own.filter((e) => !/^(tests|benches|examples)\//.test(e.path.slice(c.dir ? c.dir.length + 1 : 0)));
     c.self = { digest: sha(own.map(line).join("\n")), refs: [], lost: false };
     c.lib = { digest: sha(lib.map(line).join("\n")), refs: [], lost: false };
+    if (own.some((e) => e.mode === "120000")) c.self.lost = c.lib.lost = true;
     const testFiles = /* @__PURE__ */ new Set(), sources = own.filter((e) => e.type !== "commit" && /(\.rs|\.toml|\.conf\.json)$/.test(e.path));
     for (const e of sources) if (e.path.endsWith(".rs")) for (const name of await once("mods", e, (t) => [...t.matchAll(/^#\[cfg\(test\)\]\s*\n(?:pub(?:\([^)]*\))? )?mod (\w+);/gm)].map((m) => m[1]))) {
       const d = import_node_path.posix.dirname(e.path), b = import_node_path.posix.basename(e.path, ".rs"), in_ = ["mod", "lib", "main"].includes(b) ? d : `${d}/${b}`;

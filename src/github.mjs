@@ -18,7 +18,7 @@ export function api(token) {
       signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path.split('?')[0]}`);
-    return res.json();
+    return path.endsWith('/logs') ? res.text() : res.json();
   };
 }
 
@@ -55,7 +55,7 @@ export async function readRun(get, id, ref, wfPath, wfSha) {
     jobs.push(...j.jobs); if (j.jobs.length < 100) break;
   }
   const ends = jobs.map((j) => Date.parse(j.completed_at)).filter(Boolean);
-  return { runId: Number(id), event: run.event, sameRepo: true, sameWorkflow: file.sha === wfSha, finishedAt: Math.max(0, ...ends), jobs: jobs.map((j) => ({ name: j.name, conclusion: j.conclusion })) };
+  return { runId: Number(id), event: run.event, sameRepo: true, sameWorkflow: file.sha === wfSha, finishedAt: Math.max(0, ...ends), jobs: jobs.map((j) => ({ id: j.id, name: j.name, conclusion: j.conclusion })) };
 }
 
 /** Why this run has to do everything, or null. */

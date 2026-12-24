@@ -41,6 +41,13 @@ run('skips the crates a change cannot reach, and only on a real pass', async (g,
   assert.equal((await ci(broken)).skip, 'alone', 'the tests that failed run again');
   assert.equal((await ci({}, { event: 'push' })).skip, 'alone base heavy', 'after the merge');
 });
+run('a red job counts against the crate its log blames, not the others', async (g, push) => {
+  const ci = step(g, push), red = await ci({}, { results: { rust: 'failure' } });
+  g.logs[red.id * 10] = 'test alone_test ... FAILED\nerror: test failed, to rerun pass `-p alone --lib`\n';
+  assert.equal((await ci()).skip, '', 'nothing passed yet');
+  assert.equal((await ci()).skip, 'base heavy', 'alone passed once and failed once');
+  g.logs[red.id * 10] = 'the runner went away'; assert.equal((await ci()).skip, '', 'nobody to blame, so it counts against all');
+});
 run('a crate that was skipped is not proof for the next run', async (g, push) => {
   const ci = step(g, push), first = await ci(); await ci();
   assert.match((await ci()).log, new RegExp(`skip  heavy: .*run ${first.id}`));

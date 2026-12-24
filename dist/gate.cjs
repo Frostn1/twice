@@ -78005,7 +78005,7 @@ function api(token) {
       signal: AbortSignal.timeout(15e3)
     });
     if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path12.split("?")[0]}`);
-    return res.json();
+    return path12.endsWith("/logs") ? res.text() : res.json();
   };
 }
 function fromFork() {
@@ -78036,7 +78036,7 @@ async function readRun(get, id, ref, wfPath, wfSha) {
     if (j.jobs.length < 100) break;
   }
   const ends = jobs.map((j) => Date.parse(j.completed_at)).filter(Boolean);
-  return { runId: Number(id), event: run.event, sameRepo: true, sameWorkflow: file.sha === wfSha, finishedAt: Math.max(0, ...ends), jobs: jobs.map((j) => ({ name: j.name, conclusion: j.conclusion })) };
+  return { runId: Number(id), event: run.event, sameRepo: true, sameWorkflow: file.sha === wfSha, finishedAt: Math.max(0, ...ends), jobs: jobs.map((j) => ({ id: j.id, name: j.name, conclusion: j.conclusion })) };
 }
 function mustRunAll() {
   const event = env.GITHUB_EVENT_NAME;

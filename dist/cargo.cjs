@@ -36947,6 +36947,10 @@ function withoutTests(text) {
     (all, body2) => /^(?:pub|fn|mod|use|impl|struct|enum|const|static|trait|type|#\[)\b/m.test(body2) ? all : ""
   );
 }
+function blamed(log2) {
+  const all = [...log2.matchAll(/to rerun pass `-p ([\w-]+)|could not compile `([\w-]+)`/g)].map((m) => m[1] ?? m[2]);
+  return all.length ? new Set(all) : null;
+}
 var hasTests = (t) => ({ some: /#\[[^\]]*test|\b(proptest|quickcheck|rstest)\b/.test(t), starts: /CARGO_BIN_EXE|cargo_bin/.test(t) });
 function locked(lock) {
   const by = /* @__PURE__ */ new Map();
@@ -78911,7 +78915,7 @@ function api(token) {
       signal: AbortSignal.timeout(15e3)
     });
     if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path12.split("?")[0]}`);
-    return res.json();
+    return path12.endsWith("/logs") ? res.text() : res.json();
   };
 }
 function fromFork() {
@@ -78942,7 +78946,7 @@ async function readRun(get, id, ref, wfPath, wfSha) {
     if (j.jobs.length < 100) break;
   }
   const ends = jobs.map((j) => Date.parse(j.completed_at)).filter(Boolean);
-  return { runId: Number(id), event: run.event, sameRepo: true, sameWorkflow: file.sha === wfSha, finishedAt: Math.max(0, ...ends), jobs: jobs.map((j) => ({ name: j.name, conclusion: j.conclusion })) };
+  return { runId: Number(id), event: run.event, sameRepo: true, sameWorkflow: file.sha === wfSha, finishedAt: Math.max(0, ...ends), jobs: jobs.map((j) => ({ id: j.id, name: j.name, conclusion: j.conclusion })) };
 }
 function mustRunAll() {
   const event = env.GITHUB_EVENT_NAME;
@@ -79028,9 +79032,14 @@ async function answer(root, job) {
     if (!seen.has(k)) seen.set(k, readRun(get, id, ref, wfPath, wfSha));
     return seen.get(k);
   };
+  const logs = /* @__PURE__ */ new Map(), blames = (j) => {
+    if (!logs.has(j.id)) logs.set(j.id, get(`actions/jobs/${j.id}/logs`).then(blamed, () => null));
+    return logs.get(j.id);
+  };
+  const about = async (n, r) => ({ ...r, jobs: await Promise.all(r.jobs.map(async (j) => j.conclusion === "failure" && info2.names.test(j.name) && (await blames(j))?.has(n) === false ? { ...j, conclusion: "another crate failed" } : j)) });
   const list = await Promise.all(names.map(async (n) => {
     try {
-      return rule(n, (await Promise.all(has.get(n).map(([id, ref]) => read(id, ref)))).filter(Boolean));
+      return rule(n, await Promise.all((await Promise.all(has.get(n).map(([id, ref]) => read(id, ref)))).filter(Boolean).map((r) => about(n, r))));
     } catch (e) {
       return { job: n, skip: false, why: `couldn't check: ${e.message}` };
     }

@@ -29,6 +29,12 @@ export function withoutTests(text) {
     (all, body) => (/^(?:pub|fn|mod|use|impl|struct|enum|const|static|trait|type|#\[)\b/m.test(body) ? all : ''));
 }
 
+/** The crates a red cargo test job blames in its log, or null when it doesn't say. The others in that run neither passed nor failed. */
+export function blamed(log) {
+  const all = [...log.matchAll(/to rerun pass `-p ([\w-]+)|could not compile `([\w-]+)`/g)].map((m) => m[1] ?? m[2]);
+  return all.length ? new Set(all) : null;
+}
+
 /** Has this file tests, and does it start one of the crate's own commands? */
 const hasTests = (t) => ({ some: /#\[[^\]]*test|\b(proptest|quickcheck|rstest)\b/.test(t), starts: /CARGO_BIN_EXE|cargo_bin/.test(t) });
 

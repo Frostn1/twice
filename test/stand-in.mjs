@@ -16,7 +16,7 @@ export const WF = `jobs:
 const JOBS = "rust: ['**', '!web/**', '!**/*.md']\nweb: ['web/**']\n";
 
 export function github() {
-  const s = { commits: {}, blobs: {}, runs: {}, saved: [], heads: {}, broken: null, calls: 0 };
+  const s = { commits: {}, blobs: {}, runs: {}, saved: [], heads: {}, logs: {}, broken: null, calls: 0 };
   s.commit = (files) => {
     const all = { '.github/workflows/ci.yml': WF, ...files };
     const entries = Object.entries(all).map(([path, body]) => { s.blobs[blob(body)] = body; return { path, mode: '100644', type: 'blob', sha: blob(body) }; });
@@ -46,6 +46,7 @@ export function github() {
       if (p.endsWith('actions/caches')) return send({ actions_caches: s.saved.filter((c) => c.key.startsWith(url.searchParams.get('key'))) });
       if ((m = p.match(/git\/ref\/pull\/(\d+)\/head$/))) return send({ object: { sha: s.heads[m[1]] } });
       if (p.endsWith('actions/runs')) return send({ workflow_runs: Object.values(s.runs).filter((r) => r.event === url.searchParams.get('event') && r.head_sha === url.searchParams.get('head_sha')) });
+      if ((m = p.match(/actions\/jobs\/(\d+)\/logs$/))) { res.writeHead(200); return res.end(s.logs[m[1]] ?? ''); }
       if ((m = p.match(/actions\/runs\/(\d+)\/jobs$/))) return send({ jobs: s.runs[m[1]].jobs });
       if ((m = p.match(/actions\/runs\/(\d+)$/))) return send(s.runs[m[1]]);
       send({ message: 'not found ' + p }, 404);
@@ -70,7 +71,7 @@ export function github() {
     };
     const { code, log } = await new Promise((r) => { const c = spawn(process.execPath, [main], { env }); let log = ''; c.stdout.on('data', (d) => (log += d)); c.stderr.on('data', (d) => (log += d)); c.on('close', (code) => r({ code, log })); });
     const o = Object.fromEntries(readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('=')));
-    for (const [job, name] of [['rust', 'Rust'], ['web', 'Web']]) s.runs[id].jobs.push({ name, conclusion: o[job] === 'skip' ? 'skipped' : results[job] ?? 'success', completed_at: new Date().toISOString() });
+    for (const [job, name] of [['rust', 'Rust'], ['web', 'Web']]) s.runs[id].jobs.push({ id: id * 10 + s.runs[id].jobs.length, name, conclusion: o[job] === 'skip' ? 'skipped' : results[job] ?? 'success', completed_at: new Date().toISOString() });
     return { id, code, log, dir, ...o, summary: readFileSync(sum, 'utf8') };
   };
   return s;

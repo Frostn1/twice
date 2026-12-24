@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { parse } from 'yaml';
 import { decide, readWorkflow, VERSION } from './core.mjs';
-import { crateKeys } from './cargo.mjs';
+import { blamed, crateKeys } from './cargo.mjs';
 import { api, env, input, leave, mustRunAll, readRun, say, summary, workflowPath } from './github.mjs';
 
 const RUNNER = `// Cargo starts each test program through this file (twice wrote it).
@@ -64,8 +64,11 @@ async function answer(root, job) {
     if (saved.length < 100 || [...has.values()].every((l) => l.length >= 5)) break;
   }
   const seen = new Map(), read = (id, ref) => { const k = `${id} ${ref}`; if (!seen.has(k)) seen.set(k, readRun(get, id, ref, wfPath, wfSha)); return seen.get(k); };
+  // A red job says nothing about a crate when its log blames another one: cargo stops at the first that fails
+  const logs = new Map(), blames = (j) => { if (!logs.has(j.id)) logs.set(j.id, get(`actions/jobs/${j.id}/logs`).then(blamed, () => null)); return logs.get(j.id); };
+  const about = async (n, r) => ({ ...r, jobs: await Promise.all(r.jobs.map(async (j) => (j.conclusion === 'failure' && info.names.test(j.name) && (await blames(j))?.has(n) === false ? { ...j, conclusion: 'another crate failed' } : j))) });
   const list = await Promise.all(names.map(async (n) => {
-    try { return rule(n, (await Promise.all(has.get(n).map(([id, ref]) => read(id, ref)))).filter(Boolean)); }
+    try { return rule(n, await Promise.all((await Promise.all(has.get(n).map(([id, ref]) => read(id, ref)))).filter(Boolean).map((r) => about(n, r)))); }
     catch (e) { return { job: n, skip: false, why: `couldn't check: ${e.message}` }; }
   }));
   return { list, keys, prefix };

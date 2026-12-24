@@ -2,7 +2,7 @@
 
 Skips a CI job only when GitHub's own record shows that job already passed on the same files. First it replays your past CI runs, so you see what it would have saved and where it would have been wrong before you turn it on.
 
-*Early version. The replay has run on real CI history. The action runs on this repository's own CI, and nowhere else yet.*
+*Early version. It runs on this repository and on three private ones, on self-hosted Windows runners.*
 
 ## Replay your own history first
 
@@ -97,7 +97,7 @@ It runs the job whenever it can't tell: GitHub doesn't answer, the repository is
 
 ## Not tested yet
 
-The action runs on this repository's own small CI, on pushes to main. These have only run against a stand-in for GitHub (`test/action.test.mjs`): pull requests, reusing a pull request's pass on main, forks, matrix jobs and large repositories. Start with `dry-run: true`.
+Reusing a pull request's pass on main has run on GitHub. These have only run against a stand-in for it (`test/`): forks, matrix jobs and large repositories. Start with `dry-run: true`.
 
 ## Develop
 

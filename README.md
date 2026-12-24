@@ -42,6 +42,32 @@ jobs:
 
 Keep `!cancelled()` in the `if`. Without it GitHub skips the job when `twice` itself breaks, and a skipped job counts as passed.
 
+## Rust: only the tests a change can reach
+
+In a Cargo workspace one slow crate can be most of the job. This step goes inside the test job, after the checkout:
+
+```yaml
+  rust:
+    permissions: { actions: read, contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Frostn1/twice/cargo@main
+        with:
+          dry-run: true
+      - run: cargo test --workspace --config "$TWICE_CARGO"
+```
+
+Cargo still builds everything, so a change that breaks another crate's build is always caught. Only running a crate's tests is skipped, by the same rule as a job, when all of this is the same as in a run that passed:
+
+- the crate's own folder, and the folders of the crates it uses (without their `tests/`, `benches/` and `examples/`). A crate that is listed as a dependency but never named in the source doesn't count, because Rust doesn't link it
+- files outside it that its sources point at with `../`, such as `include_str!("../../schema.json")`
+- the exact versions of the packages it is built from, in `Cargo.lock`
+- the root `Cargo.toml`, every crate's list of dependencies, the toolchain file, `.cargo/`, this workflow, `.github/actions/`, and any script the job names
+
+A crate that looks around in a way that can't be followed, such as `join("..")`, counts every file in the repository. Doc tests always run.
+
+It can't see a test that reaches a file outside its crate through a path it builds from pieces or from the environment, or one that depends on the machine.
+
 ## The rule
 
 A job is skipped when an earlier run of the same workflow, in this repository, had

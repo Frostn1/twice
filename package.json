@@ -10,11 +10,12 @@
   },
   "scripts": {
     "test": "npm run build && node --test test/*.test.mjs",
-    "build": "esbuild src/gate.mjs --bundle --platform=node --target=node20 --format=cjs --outfile=dist/gate.cjs --log-level=warning"
+    "build": "esbuild src/gate.mjs --bundle --platform=node --target=node20 --format=cjs --outfile=dist/gate.cjs --log-level=warning && esbuild src/cargo-step.mjs --bundle --platform=node --target=node20 --format=cjs --outfile=dist/cargo.cjs --log-level=warning"
   },
   "dependencies": {
     "@actions/cache": "^6.3.0",
     "picomatch": "^4.0.2",
+    "smol-toml": "^1.9.1",
     "yaml": "^2.6.0"
   },
   "devDependencies": {

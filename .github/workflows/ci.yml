@@ -22,7 +22,7 @@ jobs:
         uses: ./
         with:
           jobs: |
-            test: ['src/**', 'test/**', 'dist/**', 'action.yml', 'package.json', 'package-lock.json']
+            test: ['src/**', 'test/**', 'dist/**', 'action.yml', 'cargo/action.yml', 'package.json', 'package-lock.json']
             bundle: ['src/**', 'dist/**', 'package.json', 'package-lock.json']
   test:
     needs: twice

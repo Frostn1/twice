@@ -52,6 +52,8 @@ A job is skipped when an earlier run of the same workflow, in this repository, h
 
 On a pull request it compares what GitHub really tests, which is your branch merged into the base branch. That is why it can reuse the pull request's result on main after the merge, and why it doesn't when main moved in between. A job that passed can be reused even if another job in the same run failed.
 
+What it remembers is one tiny cache entry per job and run, named after the files. It needs no artifact storage, so it works on a private repository that is out of it. GitHub drops cache entries nobody used for 7 days, so a longer `max-age-days` does nothing.
+
 It runs the job whenever it can't tell: GitHub doesn't answer, the repository is too big to list, the job's name can't be matched, or the list matches no files. It also always runs
 
 - re-runs, scheduled runs and runs started by hand
